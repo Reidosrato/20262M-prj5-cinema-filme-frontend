@@ -1,0 +1,39 @@
+import { Clapperboard, Film, LayoutDashboard, DoorOpen, CalendarClock } from "lucide-react";
+import Link from "next/link";
+
+const links = [
+  { href: "/admin", label: "Visão geral", icon: LayoutDashboard },
+  { href: "/admin/filmes", label: "Filmes", icon: Film },
+  { href: "/admin/salas", label: "Salas", icon: DoorOpen },
+  { href: "/admin/sessoes", label: "Sessões", icon: CalendarClock },
+];
+
+export function AdminNavigation() {
+  return (
+    <>
+      <header className="topbar admin-topbar">
+        <Link aria-label="Cinema — início" className="brand" href="/">
+          <span className="brand-mark">
+            <Clapperboard aria-hidden="true" size={19} strokeWidth={2.2} />
+          </span>
+          <span>20262M-prj5-cinema</span>
+        </Link>
+        <nav aria-label="Navegação da administração" className="main-nav">
+          {links.map(({ href, label, icon: Icon }) => (
+            <Link className="nav-link" href={href} key={href}>
+              <Icon aria-hidden="true" className="admin-nav-icon" size={15} />
+              {label}
+            </Link>
+          ))}
+        </nav>
+        <Link className="admin-catalog-link" href="/">
+          Voltar ao catálogo
+        </Link>
+      </header>
+      <div className="admin-security-warning" role="note">
+        Painel sem autenticação administrativa. Não exponha esta aplicação
+        publicamente até implementar autenticação e autorização adequadas.
+      </div>
+    </>
+  );
+}

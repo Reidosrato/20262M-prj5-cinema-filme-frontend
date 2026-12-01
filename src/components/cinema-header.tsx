@@ -27,9 +27,9 @@ export function CinemaHeader({ onCartClick }: CinemaHeaderProps) {
         <button className="nav-link" disabled title="Página planejada para uma próxima etapa">
           Meus Pedidos
         </button>
-        <button className="nav-link" disabled title="Página planejada para uma próxima etapa">
+        <Link className="nav-link" href="/admin">
           Administração
-        </button>
+        </Link>
         <button className="nav-link" disabled title="Página planejada para uma próxima etapa">
           Estados de Erro
         </button>

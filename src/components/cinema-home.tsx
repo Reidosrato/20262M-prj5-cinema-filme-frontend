@@ -8,18 +8,26 @@ import {
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { Film } from "@/lib/cinema-api";
+import { ApiRetryButton } from "./api-retry-button";
 import { CinemaHeader } from "./cinema-header";
 
 type CinemaHomeProps = {
   films: Film[];
   notice: string | null;
+  filmsUnavailable: boolean;
+  sessionsUnavailable: boolean;
 };
 
 const imageStyle = (image: string) => ({
   backgroundImage: `linear-gradient(90deg, rgba(7, 54, 49, .96) 0%, rgba(7, 54, 49, .82) 43%, rgba(7, 54, 49, .2) 100%), url("${image}")`,
 });
 
-export function CinemaHome({ films, notice }: CinemaHomeProps) {
+export function CinemaHome({
+  films,
+  notice,
+  filmsUnavailable,
+  sessionsUnavailable,
+}: CinemaHomeProps) {
   const [search, setSearch] = useState("");
   const [genre, setGenre] = useState("");
   const [language, setLanguage] = useState("");
@@ -131,9 +139,15 @@ export function CinemaHome({ films, notice }: CinemaHomeProps) {
         ) : (
           <div className="hero-content flex flex-col items-start">
             <span className="now-showing">Cinema</span>
-            <h1 id="featured-title">Histórias para ver na tela grande</h1>
+            <h1 id="featured-title">
+              {filmsUnavailable
+                ? "Catálogo indisponível"
+                : "Histórias para ver na tela grande"}
+            </h1>
             <p className="hero-description">
-              O catálogo está vazio no momento. Volte em breve para conferir as novidades.
+              {filmsUnavailable
+                ? "Não foi possível carregar os filmes do servidor."
+                : "Não existem filmes cadastrados no momento."}
             </p>
           </div>
         )}
@@ -192,8 +206,12 @@ export function CinemaHome({ films, notice }: CinemaHomeProps) {
       </section>
 
       {notice && (
-        <div className="connection-notice" role="status">
-          {notice}
+        <div
+          className="connection-notice api-connection-notice"
+          role={filmsUnavailable ? "alert" : "status"}
+        >
+          <span>{notice}</span>
+          <ApiRetryButton />
         </div>
       )}
 
@@ -222,7 +240,9 @@ export function CinemaHome({ films, notice }: CinemaHomeProps) {
                   </span>
                   <span className="genre-badge">{film.genre}</span>
                   <span className="session-count">
-                    {film.sessionsCount === 1
+                    {sessionsUnavailable
+                      ? "Sessões indisponíveis"
+                      : film.sessionsCount === 1
                       ? "1 sessão disponível"
                       : `${film.sessionsCount} sessões disponíveis`}
                   </span>
@@ -235,6 +255,18 @@ export function CinemaHome({ films, notice }: CinemaHomeProps) {
                 </span>
               </Link>
             ))}
+          </div>
+        ) : filmsUnavailable ? (
+          <div className="empty-state">
+            <Search aria-hidden="true" size={28} />
+            <h3>Não foi possível carregar o catálogo</h3>
+            <p>Verifique a conexão com o servidor e tente novamente.</p>
+          </div>
+        ) : films.length === 0 ? (
+          <div className="empty-state">
+            <Search aria-hidden="true" size={28} />
+            <h3>Nenhum filme cadastrado</h3>
+            <p>Não existem filmes cadastrados no momento.</p>
           </div>
         ) : (
           <div className="empty-state">

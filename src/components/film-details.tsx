@@ -11,12 +11,14 @@ import {
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { Film, FilmSession } from "@/lib/cinema-api";
+import { ApiRetryButton } from "./api-retry-button";
 import { CinemaHeader } from "./cinema-header";
 
 type FilmDetailsProps = {
   film: Film;
   sessions: FilmSession[];
   notice: string | null;
+  sessionsUnavailable: boolean;
 };
 
 const cinemaTimeZone = "America/Sao_Paulo";
@@ -58,7 +60,12 @@ function formatReleaseDate(value: string) {
   }).format(new Date(value));
 }
 
-export function FilmDetails({ film, sessions, notice }: FilmDetailsProps) {
+export function FilmDetails({
+  film,
+  sessions,
+  notice,
+  sessionsUnavailable,
+}: FilmDetailsProps) {
   const [selectedDate, setSelectedDate] = useState("all");
   const [toast, setToast] = useState("");
 
@@ -193,8 +200,9 @@ export function FilmDetails({ film, sessions, notice }: FilmDetailsProps) {
           </div>
 
           {notice && (
-            <div className="connection-notice" role="status">
-              {notice}
+            <div className="connection-notice api-connection-notice" role="status">
+              <span>{notice}</span>
+              <ApiRetryButton />
             </div>
           )}
 
@@ -259,12 +267,16 @@ export function FilmDetails({ film, sessions, notice }: FilmDetailsProps) {
             <div className="sessions-empty">
               <CalendarDays aria-hidden="true" size={25} />
               <h3>
-                {sessions.length === 0
+                {sessionsUnavailable
+                  ? "Sessões indisponíveis"
+                  : sessions.length === 0
                   ? "Nenhuma sessão cadastrada"
                   : "Nenhuma sessão nesta data"}
               </h3>
               <p>
-                {sessions.length === 0
+                {sessionsUnavailable
+                  ? "Não foi possível carregar as sessões neste momento."
+                  : sessions.length === 0
                   ? "As próximas sessões aparecerão aqui quando forem cadastradas."
                   : "Escolha outra data para ver os horários disponíveis."}
               </p>
