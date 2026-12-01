@@ -19,7 +19,7 @@ pipeline {
                     $class: 'GitSCM',
                     branches: [[name: '*/main']],
                     userRemoteConfigs: [[
-                        url: 'https://github.com/Reidosrato/20262M-prj5-cinema-filme-frontend'
+                        url: 'https://github.com/Reidosrato/20262M-prj5-cinema-filme-backend.git'
                     ]]
                 ])
             }
