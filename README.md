@@ -63,6 +63,7 @@ O agente Jenkins precisa ter a ferramenta global `NodeJS-22` e acesso ao Docker.
 ## Páginas
 
 - `/` mostra o catálogo. Selecione um filme ou use **Ver sessões** para abrir seus detalhes.
+- `/alimentacao` mostra as categorias de alimentação e o carrinho vazio; a integração com a API está reservada para implementação posterior.
 - `/filmes/:id` mostra os dados do filme e permite filtrar as sessões por data.
 - `/admin` mostra um resumo em tempo real dos filmes, salas e sessões retornados pela API.
 - `/admin/filmes`, `/admin/salas` e `/admin/sessoes` permitem listar, pesquisar, filtrar, cadastrar, editar e excluir registros pela API do backend.

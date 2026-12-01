@@ -5,9 +5,13 @@ import Link from "next/link";
 
 type CinemaHeaderProps = {
   onCartClick: () => void;
+  activePage?: "films" | "food";
 };
 
-export function CinemaHeader({ onCartClick }: CinemaHeaderProps) {
+export function CinemaHeader({
+  onCartClick,
+  activePage = "films",
+}: CinemaHeaderProps) {
   return (
     <header className="topbar flex items-center">
       <Link aria-label="Cinema — início" className="brand" href="/#inicio">
@@ -18,12 +22,20 @@ export function CinemaHeader({ onCartClick }: CinemaHeaderProps) {
       </Link>
 
       <nav aria-label="Navegação principal" className="main-nav">
-        <Link aria-current="page" className="nav-link active" href="/#filmes">
+        <Link
+          aria-current={activePage === "films" ? "page" : undefined}
+          className={`nav-link ${activePage === "films" ? "active" : ""}`}
+          href="/#filmes"
+        >
           Filmes
         </Link>
-        <button className="nav-link" disabled title="Página planejada para uma próxima etapa">
+        <Link
+          aria-current={activePage === "food" ? "page" : undefined}
+          className={`nav-link ${activePage === "food" ? "active" : ""}`}
+          href="/alimentacao"
+        >
           Alimentação
-        </button>
+        </Link>
         <button className="nav-link" disabled title="Página planejada para uma próxima etapa">
           Meus Pedidos
         </button>
