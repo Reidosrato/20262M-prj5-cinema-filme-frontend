@@ -54,6 +54,12 @@ O Next.js consulta `GET /filmes` e `GET /sessoes` no servidor, então não é ne
 
 Se o backend estiver desligado ou inacessível, o catálogo e a página de demonstração do filme exibem dados de exemplo e um aviso. Se a API responder com uma lista vazia, o catálogo também ficará vazio — os exemplos só são usados quando a requisição falha.
 
+## Deploy no Jenkins
+
+O pipeline publica o frontend Next.js como servidor Node: a porta externa `7505` aponta para a porta `3001` do container. O backend é publicado externamente na porta `7504`, e o Jenkins configura `CINEMA_API_URL` com o endereço do gateway para o servidor do frontend consultar a API.
+
+O agente Jenkins precisa ter a ferramenta global `NodeJS-22` e acesso ao Docker. O pipeline executa lint, verificação de tipos, build, deploy e testes HTTP do frontend e das rotas `/filmes` e `/sessoes` do gateway.
+
 ## Páginas
 
 - `/` mostra o catálogo. Selecione um filme ou use **Ver sessões** para abrir seus detalhes.

@@ -1,11 +1,17 @@
-FROM nginx:alpine
+FROM node:22-bookworm-slim
 
-RUN rm -rf /usr/share/nginx/html/*
+WORKDIR /app
 
-COPY out/ /usr/share/nginx/html/cinema/
+ENV NODE_ENV=production
+ENV PORT=3001
+ENV HOSTNAME=0.0.0.0
 
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY package*.json ./
+RUN npm ci --omit=dev
 
-EXPOSE 80
+COPY .next ./.next
+COPY public ./public
 
-CMD ["nginx", "-g", "daemon off;"]
+EXPOSE 3001
+
+CMD ["npm", "run", "start"]

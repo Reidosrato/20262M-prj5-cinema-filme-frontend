@@ -1,6 +1,11 @@
 pipeline {
     agent any
 
+    tools {
+        nodejs 'NodeJS-22'
+    }
+
+
     options {
         skipDefaultCheckout(true)
         disableConcurrentBuilds()
@@ -8,7 +13,11 @@ pipeline {
     }
 
     environment {
-        APP_NAME = 'cinema-filmes'
+        APP_NAME = 'cinema-filme-frontend'
+        APP_PORT = '7505'
+        CONTAINER_PORT = '3001'
+        GIT_URL = 'https://github.com/Reidosrato/20262M-prj5-cinema-filme-frontend.git'
+        CINEMA_API_URL = 'http://academico3.rj.senac.br/cinema/gateway'
     }
 
     stages {
@@ -18,51 +27,29 @@ pipeline {
                 checkout([
                     $class: 'GitSCM',
                     branches: [[name: '*/main']],
-                    userRemoteConfigs: [[
-                        url: 'https://github.com/Reidosrato/20262M-prj5-cinema-filme-backend.git'
-                    ]]
+                    userRemoteConfigs: [[url: "${GIT_URL}"]]
                 ])
             }
         }
 
-        stage('Fetch Secrets - Infisical') {
+        stage('Instalar Dependências') {
             steps {
-                withCredentials([
-                    string(
-                        credentialsId: 'tokenjoao',
-                        variable: 'INFISICAL_TOKEN'
-                    )
-                ]) {
-                        sh '''
-                            set +x
-                            set -eu
-                            umask 077
-                            rm -f .env
-                        
-                            npx -y @infisical/cli export \
-                                --env="dev" \
-                                --path="/hemovida" \
-                                --token="$INFISICAL_TOKEN" \
-                                > .env
-                        
-                            test -s .env || { echo "ERRO: .env vazio."; exit 1; }
-                        
-                            echo "Variáveis carregadas:"
-                            cut -d= -f1 .env
-                        '''
-                }
+                sh 'node -v'
+                sh 'npm -v'
+                sh 'npm ci'
             }
         }
 
-        stage('Validar Docker Compose') {
+        stage('Validar Código') {
             steps {
-                sh '''
-                    set -eu
+                sh 'npm run lint'
+                sh 'npm run typecheck'
+            }
+        }
 
-                    docker compose config --quiet
-
-                    echo "Docker Compose validado."
-                '''
+        stage('Compilar Projeto Next') {
+            steps {
+                sh 'npm run build'
             }
         }
 
@@ -70,34 +57,30 @@ pipeline {
             steps {
                 sh '''
                     set -eu
-
-                    docker compose build
-
-                    echo "Imagem Docker construída."
+                    docker build -t "$APP_NAME:$BUILD_ID" .
                 '''
             }
         }
 
-        stage('Deploy Docker') {
+        stage('Fazer Deploy') {
             steps {
                 sh '''
                     set -eu
-
-                    docker compose up -d --no-build \
-                        --force-recreate
-
-                    echo "Deploy executado."
+                    docker rm -f "$APP_NAME" || true
+                    docker run -d \
+                        --name "$APP_NAME" \
+                        --restart unless-stopped \
+                        -p "$APP_PORT:$CONTAINER_PORT" \
+                        -e "CINEMA_API_URL=$CINEMA_API_URL" \
+                        "$APP_NAME:$BUILD_ID"
                 '''
             }
         }
 
-        stage('Verificar Container') {
+        stage('Verificar Deploy') {
             steps {
                 sh '''
                     set -eu
-
-                    echo "Verificando container..."
-
                     sleep 10
 
                     RUNNING=$(docker inspect \
@@ -105,50 +88,58 @@ pipeline {
                         "$APP_NAME")
 
                     if [ "$RUNNING" != "true" ]; then
-                        echo "ERRO: Container não está rodando."
-
-                        docker compose logs --tail=50 \
-                            "$APP_NAME" || true
-
+                        echo "ERRO: Frontend não está em execução."
+                        docker logs --tail=50 "$APP_NAME" || true
                         exit 1
                     fi
 
-                    echo "Container em execução."
-                    docker compose ps
+                    docker exec "$APP_NAME" node -e '
+                        fetch("http://127.0.0.1:3001")
+                          .then((response) => {
+                            console.log(`Frontend HTTP ${response.status}`);
+                            if (!response.ok) process.exit(1);
+                          })
+                          .catch((error) => {
+                            console.error(error);
+                            process.exit(1);
+                          });
+                    '
 
-                    echo "Versão do Node.js no container:"
-                    docker exec "$APP_NAME" node -v
+                    docker exec "$APP_NAME" node -e '
+                        const baseUrl = process.env.CINEMA_API_URL.endsWith("/")
+                          ? process.env.CINEMA_API_URL
+                          : process.env.CINEMA_API_URL + "/";
+                        Promise.all(["filmes", "sessoes"].map((path) =>
+                          fetch(new URL(path, baseUrl), {
+                            signal: AbortSignal.timeout(10000),
+                          })
+                        ))
+                          .then((responses) => {
+                            responses.forEach((response, index) => {
+                              console.log(
+                                `API ${index === 0 ? "filmes" : "sessoes"} HTTP ${response.status}`
+                              );
+                              if (!response.ok) process.exitCode = 1;
+                            });
+                          })
+                          .catch((error) => {
+                            console.error("ERRO: API do Cinema inacessível.", error);
+                            process.exit(1);
+                          });
+                    '
+
+                    docker ps --filter "name=$APP_NAME"
                 '''
             }
         }
     }
 
     post {
-
         success {
-            echo '''
-            ====================================
-             CINEMA
-             DEPLOY EXECUTADO COM SUCESSO
-             PORTA: 7503
-            ====================================
-            '''
+            echo 'Deploy do frontend Cinema realizado com sucesso na porta 7505.'
         }
-
         failure {
-            echo '''
-            ====================================
-             CINEMA
-             FALHA NA EXECUÇÃO DO PIPELINE
-            ====================================
-            '''
+            echo 'Falha no pipeline do frontend Cinema.'
         }
-
-        // always {
-        //     sh '''
-        //         set +x
-        //         rm -f .env
-        //     '''
-        // }
     }
 }

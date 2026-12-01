@@ -251,7 +251,9 @@ function mapApiSession(session: ApiSession): FilmSession {
 
 async function fetchApi<T>(path: string): Promise<T> {
   const baseUrl = process.env.CINEMA_API_URL ?? "http://localhost:3000";
-  const response = await fetch(new URL(path, baseUrl), {
+  const normalizedBaseUrl = `${baseUrl.replace(/\/+$/, "")}/`;
+  const normalizedPath = path.replace(/^\/+/, "");
+  const response = await fetch(new URL(normalizedPath, normalizedBaseUrl), {
     cache: "no-store",
     signal: AbortSignal.timeout(3500),
   });
