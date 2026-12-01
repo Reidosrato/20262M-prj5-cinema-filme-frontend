@@ -14,7 +14,7 @@ pipeline {
 
     environment {
         APP_NAME = 'cinema-filme-frontend'
-        APP_PORT = '7505'
+        APP_PORT = '7510'
         CONTAINER_PORT = '3001'
         GIT_URL = 'https://github.com/Reidosrato/20262M-prj5-cinema-filme-frontend.git'
         CINEMA_API_URL = 'http://academico3.rj.senac.br/cinema/gateway'
