@@ -8,7 +8,7 @@ pipeline {
     }
 
     environment {
-        APP_NAME = 'hemovida-estoque'
+        APP_NAME = 'cinema-filmes'
     }
 
     stages {
