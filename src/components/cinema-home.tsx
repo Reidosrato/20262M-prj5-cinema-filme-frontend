@@ -121,7 +121,7 @@ export function CinemaHome({
             <div className="hero-actions flex flex-wrap gap-3">
               <Link
                 className="button button-primary"
-                href={`/filmes/${featuredFilm.id}`}
+                href={`/cinema/filmes/${featuredFilm.id}`}
               >
                 <Ticket aria-hidden="true" size={17} />
                 Ver sessões
@@ -231,7 +231,7 @@ export function CinemaHome({
             {filteredFilms.map((film) => (
               <Link
                 className="film-card transition-transform duration-200"
-                href={`/filmes/${film.id}`}
+                href={`/cinema/filmes/${film.id}`}
                 key={film.id}
               >
                 <span className="poster" style={{ backgroundImage: `url("${film.image}")` }}>

@@ -127,7 +127,7 @@ export function FilmDetails({
       />
 
       <div className="film-detail-content">
-        <Link className="back-link" href="/#filmes">
+        <Link className="back-link" href="/cinema#filmes">
           <ArrowLeft aria-hidden="true" size={16} />
           Voltar aos filmes
         </Link>

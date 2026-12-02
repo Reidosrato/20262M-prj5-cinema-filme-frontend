@@ -27,7 +27,7 @@ export function FoodPage({ categories }: FoodPageProps) {
 
       <div className="food-layout">
         <div className="food-menu-content">
-          <Link className="food-back-link" href="/#filmes">
+          <Link className="food-back-link" href="/cinema#filmes">
             <ArrowLeft aria-hidden="true" size={15} />
             Voltar
           </Link>

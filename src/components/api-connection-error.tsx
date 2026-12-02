@@ -15,7 +15,7 @@ export function ApiConnectionError({ message }: { message: string }) {
         <p>{message}</p>
         <div className="api-error-actions">
           <ApiRetryButton />
-          <Link className="button button-primary" href="/">
+          <Link className="button button-primary" href="/cinema">
             Voltar ao catálogo
           </Link>
         </div>

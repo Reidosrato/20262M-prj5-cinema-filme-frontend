@@ -14,7 +14,7 @@ export function CinemaHeader({
 }: CinemaHeaderProps) {
   return (
     <header className="topbar flex items-center">
-      <Link aria-label="Cinema — início" className="brand" href="/#inicio">
+      <Link aria-label="Cinema — início" className="brand" href="/cinema#inicio">
         <span className="brand-mark">
           <Clapperboard aria-hidden="true" size={19} strokeWidth={2.2} />
         </span>
@@ -25,21 +25,21 @@ export function CinemaHeader({
         <Link
           aria-current={activePage === "films" ? "page" : undefined}
           className={`nav-link ${activePage === "films" ? "active" : ""}`}
-          href="/#filmes"
+          href="/cinema#filmes"
         >
           Filmes
         </Link>
         <Link
           aria-current={activePage === "food" ? "page" : undefined}
           className={`nav-link ${activePage === "food" ? "active" : ""}`}
-          href="/alimentacao"
+          href="/cinema/alimentacao"
         >
           Alimentação
         </Link>
         <button className="nav-link" disabled title="Página planejada para uma próxima etapa">
           Meus Pedidos
         </button>
-        <Link className="nav-link" href="/admin">
+        <Link className="nav-link" href="/cinema/admin">
           Administração
         </Link>
         <button className="nav-link" disabled title="Página planejada para uma próxima etapa">
