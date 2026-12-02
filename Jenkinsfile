@@ -95,7 +95,7 @@ pipeline {
                     fi
 
                     docker exec "$APP_NAME" node -e '
-                        fetch("http://127.0.0.1:3001")
+                        fetch("http://127.0.0.1:3001/cinema")
                           .then((response) => {
                             console.log(`Frontend HTTP ${response.status}`);
                             if (!response.ok) process.exit(1);
