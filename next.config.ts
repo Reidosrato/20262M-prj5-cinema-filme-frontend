@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-    basePath: "/cinema",
+    assetPrefix: "/cinema",
 };
 
 export default nextConfig;
