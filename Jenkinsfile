@@ -1,10 +1,10 @@
+
 pipeline {
     agent any
 
     tools {
         nodejs 'NodeJS-22'
     }
-
 
     options {
         skipDefaultCheckout(true)
@@ -17,7 +17,7 @@ pipeline {
         APP_PORT = '7510'
         CONTAINER_PORT = '3001'
         GIT_URL = 'https://github.com/Reidosrato/20262M-prj5-cinema-filme-frontend.git'
-        CINEMA_API_URL = 'http://academico3.rj.senac.br:7511/cinema/gateway'
+        CINEMA_API_URL = 'http://host.docker.internal:7511/cinema/gateway'
     }
 
     stages {
@@ -70,6 +70,7 @@ pipeline {
                     docker run -d \
                         --name "$APP_NAME" \
                         --restart unless-stopped \
+                        --add-host=host.docker.internal:host-gateway \
                         -p "$APP_PORT:$CONTAINER_PORT" \
                         -e "CINEMA_API_URL=$CINEMA_API_URL" \
                         "$APP_NAME:$BUILD_ID"
@@ -136,7 +137,7 @@ pipeline {
 
     post {
         success {
-            echo 'Deploy do frontend Cinema realizado com sucesso na porta 7505.'
+            echo 'Deploy do frontend Cinema realizado com sucesso na porta 7510.'
         }
         failure {
             echo 'Falha no pipeline do frontend Cinema.'
