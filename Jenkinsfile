@@ -49,6 +49,8 @@ pipeline {
 
         stage('Compilar Projeto Next') {
             steps {
+                sh 'cat next.config.ts'
+                sh 'rm -rf .next'
                 sh 'npm run build'
             }
         }
