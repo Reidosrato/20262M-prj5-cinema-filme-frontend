@@ -26,9 +26,9 @@ export function AdminNavigation() {
             </Link>
           ))}
         </nav>
-        <Link className="admin-catalog-link" href="/cinema">
+        <a className="admin-catalog-link" href="/cinema/">
           Voltar ao catálogo
-        </Link>
+        </a>
       </header>
       <div className="admin-security-warning" role="note">
         Painel sem autenticação administrativa. Não exponha esta aplicação
