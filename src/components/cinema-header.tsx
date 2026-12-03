@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Clapperboard, ShoppingCart } from "lucide-react";
@@ -14,21 +15,21 @@ export function CinemaHeader({
 }: CinemaHeaderProps) {
   return (
     <header className="topbar flex items-center">
-      <Link aria-label="Cinema — início" className="brand" href="/cinema#inicio">
+      <a aria-label="Cinema — início" className="brand" href="/cinema/#inicio">
         <span className="brand-mark">
           <Clapperboard aria-hidden="true" size={19} strokeWidth={2.2} />
         </span>
         <span>20262M-prj5-cinema</span>
-      </Link>
+      </a>
 
       <nav aria-label="Navegação principal" className="main-nav">
-        <Link
+        <a
           aria-current={activePage === "films" ? "page" : undefined}
           className={`nav-link ${activePage === "films" ? "active" : ""}`}
-          href="/cinema#filmes"
+          href="/cinema/#filmes"
         >
           Filmes
-        </Link>
+        </a>
         <Link
           aria-current={activePage === "food" ? "page" : undefined}
           className={`nav-link ${activePage === "food" ? "active" : ""}`}
