@@ -1,3 +1,5 @@
+import "server-only";
+
 export type ApiAssento = {
   assento_id: number;
   sala_id: number;
