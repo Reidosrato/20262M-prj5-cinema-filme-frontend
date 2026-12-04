@@ -11,6 +11,7 @@ RUN npm ci --omit=dev
 
 COPY .next ./.next
 COPY public ./public
+COPY next.config.ts ./
 
 EXPOSE 3001
 

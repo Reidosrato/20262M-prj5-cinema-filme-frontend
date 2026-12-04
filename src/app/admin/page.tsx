@@ -42,9 +42,9 @@ export default async function AdminDashboard() {
     .slice(0, 5);
 
   const metrics = [
-    { label: "Filmes cadastrados", value: films, href: "/admin/filmes", icon: Film },
-    { label: "Salas cadastradas", value: rooms, href: "/admin/salas", icon: DoorOpen },
-    { label: "Sessões cadastradas", value: sessions, href: "/admin/sessoes", icon: CalendarClock },
+    { label: "Filmes cadastrados", value: films, href: "/cinema/admin/filmes", icon: Film },
+    { label: "Salas cadastradas", value: rooms, href: "/cinema/admin/salas", icon: DoorOpen },
+    { label: "Sessões cadastradas", value: sessions, href: "/cinema/admin/sessoes", icon: CalendarClock },
   ];
 
   return (
@@ -83,7 +83,7 @@ export default async function AdminDashboard() {
             <p className="eyebrow">Programação</p>
             <h2 id="upcoming-title">Próximas sessões</h2>
           </div>
-          <Link className="admin-text-link" href="/admin/sessoes">Ver todas</Link>
+          <Link className="admin-text-link" href="/cinema/admin/sessoes">Ver todas</Link>
         </div>
         {sessions.error ? (
           <div className="admin-notice is-error" role="alert">
@@ -117,9 +117,9 @@ export default async function AdminDashboard() {
       </section>
 
       <section aria-label="Atalhos administrativos" className="admin-shortcuts">
-        <Link href="/admin/filmes"><Film aria-hidden="true" size={18} />Gerenciar filmes<ChevronRight aria-hidden="true" size={16} /></Link>
-        <Link href="/admin/salas"><DoorOpen aria-hidden="true" size={18} />Gerenciar salas<ChevronRight aria-hidden="true" size={16} /></Link>
-        <Link href="/admin/sessoes"><CalendarClock aria-hidden="true" size={18} />Gerenciar sessões<ChevronRight aria-hidden="true" size={16} /></Link>
+        <Link href="/cinema/admin/filmes"><Film aria-hidden="true" size={18} />Gerenciar filmes<ChevronRight aria-hidden="true" size={16} /></Link>
+        <Link href="/cinema/admin/salas"><DoorOpen aria-hidden="true" size={18} />Gerenciar salas<ChevronRight aria-hidden="true" size={16} /></Link>
+        <Link href="/cinema/admin/sessoes"><CalendarClock aria-hidden="true" size={18} />Gerenciar sessões<ChevronRight aria-hidden="true" size={16} /></Link>
       </section>
     </section>
   );

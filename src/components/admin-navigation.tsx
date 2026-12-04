@@ -2,17 +2,17 @@ import { Clapperboard, Film, LayoutDashboard, DoorOpen, CalendarClock } from "lu
 import Link from "next/link";
 
 const links = [
-  { href: "/admin", label: "Visão geral", icon: LayoutDashboard },
-  { href: "/admin/filmes", label: "Filmes", icon: Film },
-  { href: "/admin/salas", label: "Salas", icon: DoorOpen },
-  { href: "/admin/sessoes", label: "Sessões", icon: CalendarClock },
+  { href: "/cinema/admin", label: "Visão geral", icon: LayoutDashboard },
+  { href: "/cinema/admin/filmes", label: "Filmes", icon: Film },
+  { href: "/cinema/admin/salas", label: "Salas", icon: DoorOpen },
+  { href: "/cinema/admin/sessoes", label: "Sessões", icon: CalendarClock },
 ];
 
 export function AdminNavigation() {
   return (
     <>
       <header className="topbar admin-topbar">
-        <Link aria-label="Cinema — início" className="brand" href="/">
+        <Link aria-label="Cinema — início" className="brand" href="/cinema">
           <span className="brand-mark">
             <Clapperboard aria-hidden="true" size={19} strokeWidth={2.2} />
           </span>
@@ -26,9 +26,9 @@ export function AdminNavigation() {
             </Link>
           ))}
         </nav>
-        <Link className="admin-catalog-link" href="/">
+        <a className="admin-catalog-link" href="/cinema/">
           Voltar ao catálogo
-        </Link>
+        </a>
       </header>
       <div className="admin-security-warning" role="note">
         Painel sem autenticação administrativa. Não exponha esta aplicação
