@@ -11,6 +11,7 @@ import {
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { Film, FilmSession } from "@/lib/cinema-api";
+import { ingressoRoutes } from "@/lib/ingresso-shared";
 import { ApiRetryButton } from "./api-retry-button";
 import { CinemaHeader } from "./cinema-header";
 
@@ -120,11 +121,7 @@ export function FilmDetails({
 
   return (
     <main className="cinema-page min-h-screen film-detail-page">
-      <CinemaHeader
-        onCartClick={() =>
-          showToast("O carrinho será desenvolvido em uma próxima página.")
-        }
-      />
+      <CinemaHeader />
 
       <div className="film-detail-content">
         <Link className="back-link" href="/cinema#filmes">
@@ -237,8 +234,8 @@ export function FilmDetails({
                   className="session-card"
                   key={session.id}
                   onClick={() =>
-                    showToast(
-                      "A escolha de assentos será disponibilizada em uma próxima etapa.",
+                    window.location.assign(
+                      ingressoRoutes.assentos(film.id, session.id),
                     )
                   }
                   type="button"

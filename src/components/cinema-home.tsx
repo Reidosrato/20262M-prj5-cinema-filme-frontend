@@ -93,11 +93,7 @@ export function CinemaHome({
 
   return (
     <main className="cinema-page min-h-screen">
-      <CinemaHeader
-        onCartClick={() =>
-          showToast("O carrinho será desenvolvido em uma próxima página.")
-        }
-      />
+      <CinemaHeader />
 
       <section
         aria-labelledby="featured-title"

@@ -3,16 +3,25 @@
 
 import { Clapperboard, ShoppingCart } from "lucide-react";
 import Link from "next/link";
+import { useSyncExternalStore } from "react";
+import { CART_CHANGE_EVENT, cartCount, ingressoRoutes } from "@/lib/ingresso-shared";
 
 type CinemaHeaderProps = {
-  onCartClick: () => void;
   activePage?: "films" | "food";
 };
 
-export function CinemaHeader({
-  onCartClick,
-  activePage = "films",
-}: CinemaHeaderProps) {
+function subscribeToCart(onChange: () => void) {
+  window.addEventListener(CART_CHANGE_EVENT, onChange);
+  window.addEventListener("storage", onChange);
+  return () => {
+    window.removeEventListener(CART_CHANGE_EVENT, onChange);
+    window.removeEventListener("storage", onChange);
+  };
+}
+
+export function CinemaHeader({ activePage = "films" }: CinemaHeaderProps) {
+  const count = useSyncExternalStore(subscribeToCart, cartCount, () => 0);
+
   return (
     <header className="topbar flex items-center">
       <a aria-label="Cinema — início" className="brand" href="/cinema/#inicio">
@@ -48,10 +57,15 @@ export function CinemaHeader({
         </button>
       </nav>
 
-      <button className="cart-button" onClick={onCartClick} type="button">
+      <a
+        aria-label={count > 0 ? `Carrinho, ${count} ${count === 1 ? "item" : "itens"}` : "Carrinho"}
+        className="cart-button"
+        href={ingressoRoutes.carrinho}
+      >
         <ShoppingCart aria-hidden="true" size={17} />
         <span>Carrinho</span>
-      </button>
+        {count > 0 && <span className="cart-count">{count}</span>}
+      </a>
     </header>
   );
 }
