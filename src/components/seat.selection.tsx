@@ -1,372 +1,278 @@
 "use client";
 
-import { ArrowLeft } from "lucide-react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
-import type { ApiAssento, ApiPreco } from "@/lib/ingresso-api";
+import { ArrowLeft, Armchair } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import {
+  cartTotal,
+  formatBRL,
+  formatSessionDate,
+  formatSessionTime,
+  ingressoRoutes,
+  ingressoStorage,
+  seatCode,
+  seatColumns,
+  type CartItem,
+  type PrecoOption,
+  type SessionInfo,
+} from "@/lib/ingresso-shared";
 import { CheckoutStepper } from "./checkout-stepper";
 import { CinemaHeader } from "./cinema-header";
 
-type SeatItem = ApiAssento & { occupied: boolean };
+const MAX_ASSENTOS = 10;
 
 type SeatSelectionProps = {
-  sessaoId: number;
-  salaId: number;
-  filmeTitulo: string;
-  salaNome: string;
-  salaTipo: string;
-  startsAt: string;
-  posterUrl: string;
-  assentos: SeatItem[];
-  precos: ApiPreco[];
+  session: SessionInfo;
+  assentos: Array<{ assentoId: number; occupied: boolean }>;
+  precos: PrecoOption[];
 };
 
-const ROWS = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J"];
-const COLS = Array.from({ length: 20 }, (_, i) => i + 1);
+export function SeatSelection({ session, assentos, precos }: SeatSelectionProps) {
+  const [selected, setSelected] = useState<Record<number, number>>({});
+  const [toast, setToast] = useState("");
 
-function formatSeatCode(index: number) {
-  const row = ROWS[Math.floor(index / 20)] ?? "A";
-  const col = (index % 20) + 1;
-  return `${row}${col}`;
-}
-
-function isAccessiblePosition(row: string, col: number) {
-  return row === "A" && (col === 1 || col === 2 || col === 19 || col === 20);
-}
-
-export function SeatSelection({
-  sessaoId,
-  salaId,
-  filmeTitulo,
-  salaNome,
-  salaTipo,
-  startsAt,
-  posterUrl,
-  assentos,
-  precos,
-}: SeatSelectionProps) {
-  const router = useRouter();
-  const [selectedMap, setSelectedMap] = useState<Record<number, number>>({});
-
-  const fallbackPrecos: ApiPreco[] = useMemo(
+  const columns = seatColumns(assentos.length);
+  const seats = useMemo(
     () =>
-      precos.length > 0
-        ? precos
-        : [
-            {
-              preco_id: 1,
-              preco_descricao: "Inteira",
-              preco_valor: 55,
-              preco_valor_final: 55,
-              preco_status: 1,
-            },
-            {
-              preco_id: 2,
-              preco_descricao: "Meia-entrada",
-              preco_valor: 27.5,
-              preco_valor_final: 27.5,
-              preco_status: 1,
-            },
-          ],
-    [precos],
+      assentos.map((seat, index) => ({
+        ...seat,
+        ...seatCode(index, columns),
+      })),
+    [assentos, columns],
   );
 
-  const defaultPreco = fallbackPrecos[0];
+  const rows = useMemo(() => {
+    const grouped = new Map<string, typeof seats>();
+    for (const seat of seats) {
+      const row = grouped.get(seat.row) ?? [];
+      row.push(seat);
+      grouped.set(seat.row, row);
+    }
+    return [...grouped.entries()];
+  }, [seats]);
 
-  const mappedSeats = useMemo(() => {
-    const source =
-      assentos.length > 0
-        ? assentos
-        : Array.from({ length: 200 }, (_, i) => ({
-            assento_id: i + 1,
-            sala_id: salaId,
-            occupied: false,
-          }));
+  const defaultPreco = precos[0];
 
-    return source.slice(0, 200).map((seat, idx) => ({
-      ...seat,
-      code: formatSeatCode(idx),
-      row: ROWS[Math.floor(idx / 20)] ?? "A",
-      col: (idx % 20) + 1,
-    }));
-  }, [assentos, salaId]);
-
-  function toggleSeat(seatId: number, occupied: boolean) {
-    if (occupied) return;
-    setSelectedMap((prev) => {
-      const next = { ...prev };
-      if (next[seatId]) {
-        delete next[seatId];
-      } else {
-        next[seatId] = defaultPreco.preco_id;
+  // Ao voltar do carrinho, recupera a seleção feita para a mesma sessão.
+  useEffect(() => {
+    const cart = ingressoStorage.getCart();
+    if (!cart || cart.sessaoId !== session.sessaoId) return;
+    const livres = new Set(seats.filter((s) => !s.occupied).map((s) => s.assentoId));
+    const precoIds = new Set(precos.map((p) => p.precoId));
+    const restored: Record<number, number> = {};
+    for (const item of cart.items) {
+      if (livres.has(item.assentoId) && precoIds.has(item.precoId)) {
+        restored[item.assentoId] = item.precoId;
       }
+    }
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- leitura única do sessionStorage
+    setSelected(restored);
+  }, [precos, seats, session.sessaoId]);
+
+  function showToast(message: string) {
+    setToast(message);
+    window.setTimeout(() => setToast(""), 3200);
+  }
+
+  function toggleSeat(assentoId: number) {
+    if (!defaultPreco) return;
+    setSelected((prev) => {
+      const next = { ...prev };
+      if (next[assentoId]) {
+        delete next[assentoId];
+        return next;
+      }
+      if (Object.keys(next).length >= MAX_ASSENTOS) {
+        showToast(`É possível selecionar no máximo ${MAX_ASSENTOS} assentos por pedido.`);
+        return prev;
+      }
+      next[assentoId] = defaultPreco.precoId;
       return next;
     });
   }
 
-  function toggleTicketType(seatId: number) {
-    if (fallbackPrecos.length < 2) return;
-    setSelectedMap((prev) => {
-      const currentPrecoId = prev[seatId];
-      const nextPreco =
-        fallbackPrecos.find((p) => p.preco_id !== currentPrecoId) ??
-        fallbackPrecos[0];
-      return { ...prev, [seatId]: nextPreco.preco_id };
-    });
+  function changePreco(assentoId: number, precoId: number) {
+    setSelected((prev) => ({ ...prev, [assentoId]: precoId }));
   }
 
-  const selectedList = useMemo(() => {
-    return Object.entries(selectedMap).map(([idStr, precoId]) => {
-      const assentoId = Number(idStr);
-      const seat = mappedSeats.find((s) => s.assento_id === assentoId);
-      const preco =
-        fallbackPrecos.find((p) => p.preco_id === precoId) ?? defaultPreco;
-      return {
-        assentoId,
-        code: seat?.code ?? `#${assentoId}`,
-        precoId: preco.preco_id,
-        precoDescricao: preco.preco_descricao,
-        valor: Number(preco.preco_valor_final),
-      };
-    });
-  }, [selectedMap, mappedSeats, fallbackPrecos, defaultPreco]);
+  const items: CartItem[] = useMemo(
+    () =>
+      seats
+        .filter((seat) => selected[seat.assentoId])
+        .map((seat) => {
+          const preco =
+            precos.find((p) => p.precoId === selected[seat.assentoId]) ?? defaultPreco;
+          return {
+            assentoId: seat.assentoId,
+            code: seat.code,
+            precoId: preco.precoId,
+            precoDescricao: preco.descricao,
+            valor: preco.valor,
+          };
+        }),
+    [defaultPreco, precos, seats, selected],
+  );
 
-  const total = selectedList.reduce((acc, item) => acc + item.valor, 0);
+  const total = cartTotal(items);
 
-  function persistAndNavigate(destination: "/alimentacao" | "/carrinho") {
-    if (selectedList.length === 0) {
-      if (destination === "/carrinho") router.push("/carrinho");
-      return;
-    }
-
-    window.sessionStorage.setItem(
-      "cinema_ingresso_cart",
-      JSON.stringify({
-        sessaoId,
-        salaId,
-        filmeTitulo,
-        salaNome,
-        salaTipo,
-        startsAt,
-        posterUrl,
-        precos: fallbackPrecos,
-        items: selectedList,
-      }),
-    );
-    router.push(destination);
+  function continueTo(destination: string) {
+    if (items.length === 0) return;
+    ingressoStorage.setCart({ ...session, items });
+    ingressoStorage.clearReserva();
+    window.location.assign(destination);
   }
 
-  const formattedSessionLabel = startsAt
-    ? new Intl.DateTimeFormat("pt-BR", {
-        timeZone: "America/Sao_Paulo",
-        weekday: "short",
-        day: "2-digit",
-        month: "short",
-        hour: "2-digit",
-        minute: "2-digit",
-      }).format(new Date(startsAt))
-    : "";
+  const freeCount = seats.filter((seat) => !seat.occupied).length;
 
   return (
-    <main className="cinema-page min-h-screen">
-      <CinemaHeader onCartClick={() => persistAndNavigate("/carrinho")} />
+    <main className="cinema-page ingresso-page min-h-screen">
+      <CinemaHeader />
       <CheckoutStepper currentStep={2} />
 
       <div className="seats-layout">
         <div className="seats-main">
-          <Link className="back-link" href="/#filmes">
+          <a className="back-link" href={ingressoRoutes.filme(session.filmeId)}>
             <ArrowLeft aria-hidden="true" size={16} />
-            Voltar
-          </Link>
+            Voltar às sessões
+          </a>
 
-          <h1 style={{ marginBottom: "0.25rem" }}>Selecionar Assentos</h1>
-          <p className="film-synopsis" style={{ marginTop: 0 }}>
-            {filmeTitulo} · {salaNome} — {salaTipo}
-            {formattedSessionLabel ? ` · ${formattedSessionLabel}` : ""}
-          </p>
-
-          <div className="screen-bar-wrap">
-            <div className="screen-bar" />
-            <span className="screen-label">TELA</span>
+          <div className="ingresso-heading">
+            <h1>Selecionar Assentos</h1>
+            <p>
+              {session.filmeTitulo} · {session.salaNome} ·{" "}
+              {formatSessionDate(session.startsAt)} às{" "}
+              {formatSessionTime(session.startsAt)}
+            </p>
           </div>
 
-          <div aria-label="Mapa de assentos" className="seat-matrix">
-            {ROWS.map((row, rowIndex) => (
-              <div className="seat-row" key={row}>
-                <span className="seat-row-label">{row}</span>
-                {COLS.map((col) => {
-                  const seat = mappedSeats[rowIndex * 20 + (col - 1)];
-                  if (!seat) return null;
-                  const isSelected = Boolean(selectedMap[seat.assento_id]);
-                  const accessible = isAccessiblePosition(row, col);
-
-                  return (
-                    <button
-                      aria-label={`Assento ${seat.code}`}
-                      aria-pressed={isSelected}
-                      className={`seat-cell ${accessible ? "accessible" : ""} ${
-                        isSelected ? "selected" : ""
-                      } ${seat.occupied ? "occupied" : ""}`}
-                      disabled={seat.occupied}
-                      key={seat.assento_id}
-                      onClick={() => toggleSeat(seat.assento_id, seat.occupied)}
-                      type="button"
-                    >
-                      {accessible && !seat.occupied && !isSelected ? "A" : ""}
-                    </button>
-                  );
-                })}
-              </div>
-            ))}
-          </div>
-
-          <div className="seat-legend">
-            <span className="seat-legend-item">
-              <span className="seat-cell" style={{ width: 16, height: 16 }} />
-              Disponível
-            </span>
-            <span className="seat-legend-item">
-              <span
-                className="seat-cell selected"
-                style={{ width: 16, height: 16 }}
-              />
-              Selecionado
-            </span>
-            <span className="seat-legend-item">
-              <span
-                className="seat-cell occupied"
-                style={{ width: 16, height: 16 }}
-              />
-              Ocupado
-            </span>
-            <span className="seat-legend-item">
-              <span
-                className="seat-cell accessible"
-                style={{ width: 16, height: 16 }}
-              />
-              Acessível
-            </span>
-          </div>
-        </div>
-
-        <aside className="seats-sidebar">
-          <div>
-            <div className="seats-sidebar-header">
-              <h2>Resumo da Reserva</h2>
-              <p>
-                {salaTipo} · Cap. {mappedSeats.length}
-              </p>
+          {seats.length === 0 ? (
+            <div className="checkout-empty">
+              <Armchair aria-hidden="true" size={26} />
+              <h2>Nenhum assento cadastrado</h2>
+              <p>Esta sala ainda não possui assentos cadastrados no sistema.</p>
             </div>
+          ) : (
+            <>
+              <div className="screen-bar-wrap">
+                <div className="screen-bar" />
+                <span className="screen-label">TELA</span>
+              </div>
 
-            <div className="seats-sidebar-body">
-              <p
-                style={{
-                  fontSize: "0.72rem",
-                  fontWeight: 700,
-                  letterSpacing: "0.08em",
-                  color: "#7c827e",
-                  margin: 0,
-                }}
-              >
-                PREÇOS POR TIPO
-              </p>
-
-              <div className="price-box">
-                {fallbackPrecos.map((preco) => (
-                  <div className="price-box-row" key={preco.preco_id}>
-                    <span>{preco.preco_descricao}</span>
-                    <strong>
-                      R$ {Number(preco.preco_valor_final).toFixed(2).replace(".", ",")}
-                    </strong>
+              <div aria-label="Mapa de assentos" className="seat-matrix" role="group">
+                {rows.map(([row, rowSeats]) => (
+                  <div className="seat-row" key={row}>
+                    <span className="seat-row-label">{row}</span>
+                    {rowSeats.map((seat) => {
+                      const isSelected = Boolean(selected[seat.assentoId]);
+                      return (
+                        <button
+                          aria-label={`Assento ${seat.code}${seat.occupied ? ", ocupado" : ""}`}
+                          aria-pressed={isSelected}
+                          className={`seat-cell ${isSelected ? "selected" : ""} ${seat.occupied ? "occupied" : ""}`}
+                          disabled={seat.occupied || !defaultPreco}
+                          key={seat.assentoId}
+                          onClick={() => toggleSeat(seat.assentoId)}
+                          title={seat.code}
+                          type="button"
+                        />
+                      );
+                    })}
                   </div>
                 ))}
               </div>
 
-              {selectedList.length === 0 ? (
-                <p
-                  style={{
-                    textAlign: "center",
-                    color: "#8c918d",
-                    fontSize: "0.86rem",
-                    marginTop: "2.5rem",
-                  }}
-                >
-                  Clique nos assentos para selecioná-los
-                </p>
-              ) : (
-                <div>
-                  {selectedList.map((item) => (
-                    <div className="selected-seat-card" key={item.assentoId}>
-                      <div
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: "0.5rem",
-                        }}
+              <div className="seat-legend">
+                <span className="seat-legend-item">
+                  <span className="seat-cell" />
+                  Disponível ({freeCount})
+                </span>
+                <span className="seat-legend-item">
+                  <span className="seat-cell selected" />
+                  Selecionado
+                </span>
+                <span className="seat-legend-item">
+                  <span className="seat-cell occupied" />
+                  Ocupado
+                </span>
+              </div>
+            </>
+          )}
+        </div>
+
+        <aside aria-labelledby="seats-summary-title" className="seats-sidebar">
+          <div className="seats-sidebar-header">
+            <h2 id="seats-summary-title">Resumo da Reserva</h2>
+            <p>
+              {session.salaTipo} · {seats.length} assentos
+            </p>
+          </div>
+
+          <div className="seats-sidebar-body">
+            <p className="sidebar-label">Preços por tipo</p>
+            {precos.length === 0 ? (
+              <p className="sidebar-empty">
+                Nenhum preço vigente cadastrado. A compra fica indisponível até que
+                um preço seja cadastrado.
+              </p>
+            ) : (
+              <div className="price-box">
+                {precos.map((preco) => (
+                  <div className="price-box-row" key={preco.precoId}>
+                    <span>{preco.descricao}</span>
+                    <strong className="mono">{formatBRL(preco.valor)}</strong>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {items.length === 0 ? (
+              <p className="sidebar-empty">Clique nos assentos para selecioná-los</p>
+            ) : (
+              items.map((item) => (
+                <div className="selected-seat-card" key={item.assentoId}>
+                  <div>
+                    <span className="seat-code-badge">{item.code}</span>
+                    {precos.length > 1 ? (
+                      <select
+                        aria-label={`Tipo de ingresso do assento ${item.code}`}
+                        className="ticket-type-select"
+                        onChange={(event) =>
+                          changePreco(item.assentoId, Number(event.target.value))
+                        }
+                        value={item.precoId}
                       >
-                        <span className="seat-code-badge">{item.code}</span>
-                        <button
-                          className="date-tab"
-                          onClick={() => toggleTicketType(item.assentoId)}
-                          style={{ padding: "0.2rem 0.55rem", fontSize: "0.76rem" }}
-                          title="Clique para alternar Inteira / Meia-entrada"
-                          type="button"
-                        >
-                          {item.precoDescricao}
-                        </button>
-                      </div>
-                      <strong>
-                        R$ {item.valor.toFixed(2).replace(".", ",")}
-                      </strong>
-                    </div>
-                  ))}
+                        {precos.map((preco) => (
+                          <option key={preco.precoId} value={preco.precoId}>
+                            {preco.descricao}
+                          </option>
+                        ))}
+                      </select>
+                    ) : (
+                      <span>{item.precoDescricao}</span>
+                    )}
+                  </div>
+                  <strong className="mono">{formatBRL(item.valor)}</strong>
                 </div>
-              )}
-            </div>
+              ))
+            )}
           </div>
 
           <div className="seats-sidebar-footer">
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                marginBottom: "1rem",
-              }}
-            >
-              <span style={{ fontWeight: 600 }}>Total Ingressos</span>
-              <strong style={{ fontSize: "1.15rem" }}>
-                R$ {total.toFixed(2).replace(".", ",")}
-              </strong>
+            <div className="summary-row">
+              <strong>Total Ingressos</strong>
+              <strong className="mono">{formatBRL(total)}</strong>
             </div>
-
             <button
-              className="button button-primary"
-              disabled={selectedList.length === 0}
-              onClick={() => persistAndNavigate("/alimentacao")}
-              style={{
-                width: "100%",
-                justifyContent: "center",
-                opacity: selectedList.length === 0 ? 0.5 : 1,
-              }}
+              className="button button-primary button-block"
+              disabled={items.length === 0}
+              onClick={() => continueTo(ingressoRoutes.alimentacao)}
               type="button"
             >
               Continuar para Alimentação →
             </button>
-
-            {selectedList.length > 0 && (
+            {items.length > 0 && (
               <button
-                className="back-link"
-                onClick={() => persistAndNavigate("/carrinho")}
-                style={{
-                  width: "100%",
-                  justifyContent: "center",
-                  marginTop: "0.65rem",
-                  background: "none",
-                  border: "none",
-                  cursor: "pointer",
-                }}
+                className="text-button"
+                onClick={() => continueTo(ingressoRoutes.carrinho)}
                 type="button"
               >
                 Ir direto para o Carrinho →
@@ -375,6 +281,12 @@ export function SeatSelection({
           </div>
         </aside>
       </div>
+
+      {toast && (
+        <div className="toast" role="status">
+          {toast}
+        </div>
+      )}
     </main>
   );
 }
