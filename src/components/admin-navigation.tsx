@@ -1,4 +1,4 @@
-import { Clapperboard, Film, LayoutDashboard, DoorOpen, CalendarClock } from "lucide-react";
+import { Clapperboard, Film, LayoutDashboard, DoorOpen, CalendarClock, Ticket } from "lucide-react";
 import Link from "next/link";
 
 const links = [
@@ -6,6 +6,7 @@ const links = [
   { href: "/cinema/admin/filmes", label: "Filmes", icon: Film },
   { href: "/cinema/admin/salas", label: "Salas", icon: DoorOpen },
   { href: "/cinema/admin/sessoes", label: "Sessões", icon: CalendarClock },
+  { href: "/cinema/admin/ingressos", label: "Ingressos", icon: Ticket },
 ];
 
 export function AdminNavigation() {
