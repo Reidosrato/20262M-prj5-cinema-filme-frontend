@@ -1,8 +1,8 @@
-"use server";
-
-// Server Actions da administração de ingressos, no mesmo padrão de
-// src/app/admin/actions.ts: validam a entrada, chamam a API de ingresso
-// e atualizam a página com revalidatePath.
+// Ações da administração de ingressos: validam a entrada, chamam a API de
+// ingresso e atualizam a página com revalidatePath. São chamadas pela rota
+// POST /admin/ingressos/api (./api/route.ts) em vez de Server Actions, porque
+// atrás do proxy do servidor (/cinema) o Next recusava as actions.
+import "server-only";
 
 import { revalidatePath } from "next/cache";
 import {
