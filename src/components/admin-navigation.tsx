@@ -13,7 +13,7 @@ export function AdminNavigation() {
   return (
     <>
       <header className="topbar admin-topbar">
-        <Link aria-label="Cinema — início" className="brand" href="/cinema">
+        <Link aria-label="Cinema — início" className="brand" href="/cinema/">
           <span className="brand-mark">
             <Clapperboard aria-hidden="true" size={19} strokeWidth={2.2} />
           </span>

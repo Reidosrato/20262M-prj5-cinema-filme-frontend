@@ -1,4 +1,8 @@
-"use server";
+// Lógica do carrinho/pagamento, executada só no servidor. É chamada pela rota
+// POST /ingresso-api (src/app/ingresso-api/route.ts) em vez de Server Actions,
+// porque atrás do proxy do servidor (/cinema) o Next recusava as actions
+// ("Invalid Server Actions request") por causa da checagem de origem.
+import "server-only";
 
 import {
   PEDIDO_STATUS,

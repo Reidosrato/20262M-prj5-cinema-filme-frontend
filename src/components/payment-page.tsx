@@ -2,7 +2,7 @@
 
 import { ArrowLeft, Clock3, CreditCard, QrCode, ShieldCheck } from "lucide-react";
 import { useEffect, useState, useTransition, type FormEvent } from "react";
-import { cancelarReservaAction, pagarPedidoAction } from "@/app/ingresso-actions";
+import { cancelarReservaAction, pagarPedidoAction } from "@/lib/ingresso-client";
 import {
   cartTotal,
   foodKey,

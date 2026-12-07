@@ -1,17 +1,27 @@
 "use client";
 
 // Controles de escrita da administração de ingressos. Seguem o padrão do
-// admin-manager: chamam Server Actions e depois router.refresh().
+// admin-manager: chamam a rota POST /admin/ingressos/api e depois
+// router.refresh().
 
 import { Pencil, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type FormEvent } from "react";
-import {
-  cancelTicket,
-  changeReservaStatus,
-  savePreco,
-  setPrecoStatus,
-} from "@/app/admin/ingressos/actions";
+import type { AdminIngressoAcao } from "@/app/admin/ingressos/api/route";
+import { postRota } from "@/lib/ingresso-client";
+
+type ActionResult = { ok: true } | { ok: false; message: string };
+
+function chamarAdmin(acao: AdminIngressoAcao, dados: unknown) {
+  return postRota<ActionResult>("/admin/ingressos/api", acao, dados);
+}
+
+const savePreco = (id: number | null, values: Record<string, string>) =>
+  chamarAdmin("salvarPreco", { id, values });
+const setPrecoStatus = (id: number, status: 0 | 1) => chamarAdmin("statusPreco", { id, status });
+const changeReservaStatus = (id: number, status: number) =>
+  chamarAdmin("statusReserva", { id, status });
+const cancelTicket = (id: number) => chamarAdmin("cancelarTicket", id);
 
 type Notice = { kind: "success" | "error"; text: string } | null;
 

@@ -2,7 +2,7 @@
 
 import { ArrowLeft, Minus, Plus, ShoppingCart, Trash2 } from "lucide-react";
 import { useEffect, useState, useTransition } from "react";
-import { cancelarReservaAction, reservarIngressosAction } from "@/app/ingresso-actions";
+import { cancelarReservaAction, reservarIngressosAction } from "@/lib/ingresso-client";
 import {
   cartTotal,
   foodKey,
