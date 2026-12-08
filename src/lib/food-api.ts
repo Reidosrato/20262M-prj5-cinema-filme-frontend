@@ -16,7 +16,6 @@ export type FoodCategory = {
 type ApiProdutoTipo = {
   id: number;
   nome: string;
-  status: number;
 };
 
 type ApiProduto = {
@@ -25,7 +24,6 @@ type ApiProduto = {
   descricao?: string;
   produto_preco_base: number;
   produtoTipoId: number;
-  status: number;
 };
 
 type ApiCombo = {
@@ -33,7 +31,6 @@ type ApiCombo = {
   nome: string;
   descricao?: string;
   combo_preco: number;
-  status: number;
 };
 
 async function fetchAlimentacaoApi<T>(path: string): Promise<T> {
