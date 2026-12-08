@@ -40,7 +40,10 @@ async function fetchAlimentacaoApi<T>(
 ): Promise<T> {
   // ALIMENTACAO_API_URL (opcional) aponta direto para o microsserviço de
   // alimentação. Sem ela, usa o gateway (CINEMA_API_URL), que repassa /pedido.
-  const baseUrl = "http://localhost:7511";
+  const baseUrl =
+  process.env.ALIMENTACAO_API_URL ||
+  process.env.CINEMA_API_URL ||
+  "http://localhost:7511/cinema/gateway";
   const normalizedBaseUrl = `${baseUrl.replace(/\/+$/, "")}/`;
   const normalizedPath = path.replace(/^\/+/, "");
 
