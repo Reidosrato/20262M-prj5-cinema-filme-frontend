@@ -34,9 +34,10 @@ type ApiCombo = {
 };
 
 async function fetchAlimentacaoApi<T>(path: string): Promise<T> {
-  process.env.ALIMENTACAO_API_URL ||
-  process.env.CINEMA_API_URL ||
-  "http://localhost:7511/cinema/gateway";
+  const baseUrl =
+    process.env.ALIMENTACAO_API_URL ||
+    process.env.CINEMA_API_URL ||
+    "http://localhost:7511/cinema/gateway";
   const response = await fetch(`${baseUrl}${path}`, {
     next: { revalidate: 60 },
   });
