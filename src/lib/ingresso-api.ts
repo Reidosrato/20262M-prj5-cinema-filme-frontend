@@ -77,10 +77,7 @@ async function fetchIngressoApi<T>(
   // INGRESSO_API_URL (opcional) aponta direto para o microsserviço de ingresso,
   // útil para testes locais sem gateway. Sem ela, usa o gateway (CINEMA_API_URL),
   // que repassa /assentos, /assentos-reservas, /precos, /reservas e /tickets.
-  const baseUrl =
-    process.env.INGRESSO_API_URL ||
-    process.env.CINEMA_API_URL ||
-    "http://localhost:3000";
+  const baseUrl = "http://localhost:7511";
   const normalizedBaseUrl = `${baseUrl.replace(/\/+$/, "")}/`;
   const normalizedPath = path.replace(/^\/+/, "");
 
